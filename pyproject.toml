@@ -30,6 +30,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
     # Include this to avoid accidentally publishing to PyPI:
     # "Private :: Do Not Upload",
@@ -46,16 +47,16 @@ dependencies = [
 
 [dependency-groups]
 build = [
-    "hatchling==1.31.0",
-    "uv-dynamic-versioning==0.14.0",
+    "hatchling==1.33.0",
+    "uv-dynamic-versioning==0.14.1",
 ]
 dev = [
-    "pytest>=9.1.1",
+    "pytest>=9.2.0",
     "pytest-sugar>=1.1.1",
-    "ruff>=0.16.1",
+    "ruff>=0.17.6",
     "codespell>=2.4.3",
     "rich>=15.0.0",
-    "basedpyright>=1.39.9",
+    "basedpyright>=1.40.2",
     "funlog>=0.2.1",
 ]
 
@@ -70,7 +71,7 @@ changeme = "changeme:main"
 # https://github.com/ninoseki/uv-dynamic-versioning/
 
 [build-system]
-requires = ["hatchling==1.31.0", "uv-dynamic-versioning==0.14.0"]
+requires = ["hatchling==1.33.0", "uv-dynamic-versioning==0.14.1"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
@@ -87,6 +88,17 @@ bump = true
 [tool.hatch.build.targets.wheel]
 # The source location for the package.
 packages = ["src/changeme"]
+
+[tool.hatch.build.targets.sdist]
+# Publish source, tests, and user-facing documentation without repository-management
+# files such as workflows, agent integrations, or local tooling state.
+include = [
+    "/src",
+    "/tests",
+    "/docs",
+    "/README.md",
+    "/LICENSE",
+]
 
 
 # ---- Tool Settings ----
@@ -116,7 +128,6 @@ select = [
 ignore = [
     # Disable some rules that are overly pedantic. Add/remove as desired:
     "E501", # https://docs.astral.sh/ruff/rules/line-too-long/
-    "E402", # https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file/
     "E731", # https://docs.astral.sh/ruff/rules/lambda-assignment/
     # We use both ruff formatter and linter so some rules should always be disabled.
     # See: https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
@@ -141,12 +152,12 @@ ignore = [
 # https://marketplace.visualstudio.com/items?itemName=detachhead.basedpyright
 # https://docs.basedpyright.com/latest/configuration/config-files/#sample-pyprojecttoml-file
 include = ["src", "tests", "devtools"]
+# Fail CI on bare `# pyright: ignore` comments (missing rule name) or obsolete ones:
+reportIgnoreCommentWithoutRule = "error"
+reportUnnecessaryTypeIgnoreComment = "error"
 # By default BasedPyright is very strict, so you almost certainly want to disable
 # some of the rules.
-# First, these turn off warnings about (yes) how you ignore warnings:
-reportIgnoreCommentWithoutRule = false
-reportUnnecessaryTypeIgnoreComment = false
-# A few typically noisy warnings are next.
+# A few typically noisy warnings are disabled below.
 # How many you enable is up to you. The first few are off by default, but you can
 # comment/uncomment these as desired:
 reportMissingTypeStubs = false
@@ -168,6 +179,8 @@ reportUnreachable = false
 # skip = "foo.py,bar.py"
 
 [tool.pytest.ini_options]
+# Delete a passing run's temp files when it ends; keep only failing tests'.
+tmp_path_retention_policy = "failed"
 python_files = ["*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
